@@ -1,6 +1,8 @@
 # Power Atlas · AI 시스템 전력 설계
 
-[공개 사이트](https://power-atlas-rack-modeling.bang001.chatgpt.site) · 버전 13
+[Power Atlas 열기](https://bang001.github.io/power-atlas/) · [배포 기록](https://github.com/bang001/power-atlas/actions/workflows/pages.yml)
+
+[![배포 상태](https://github.com/bang001/power-atlas/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/bang001/power-atlas/actions/workflows/pages.yml)
 
 AI 추론 워크로드와 하드웨어 구성을 선택해 GPU 보드, 랙, 공유 설비의 전력을 추정하는 웹 도구입니다. 시나리오별로 전력 공급과 냉각 용량, 랙 공간과 중량 제약을 검토할 수 있습니다. 결과는 입력 조건에 따른 추정치입니다.
 
@@ -12,7 +14,13 @@ AI 추론 워크로드와 하드웨어 구성을 선택해 GPU 보드, 랙, 공�
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-정적 호스팅을 사용할 때는 `dist/`를 웹 루트로 지정합니다. 이 저장소는 공개 사이트의 버전 13 소스 사본이며 사이트에 자동 배포되지 않습니다.
+## 자동 배포
+
+`main`에 커밋을 푸시하거나 풀 리퀘스트를 병합하면 [GitHub Actions](.github/workflows/pages.yml)가 Node.js 24에서 회귀 테스트와 정적 파일 검사를 실행합니다. 모두 통과하면 `dist/`의 내용만 GitHub Pages에 배포합니다. 검사에 실패하면 기존 배포가 유지됩니다.
+
+- 직접 재배포하려면 **Actions → Deploy Power Atlas → Run workflow**에서 `main`을 선택합니다.
+- 프로젝트 주소에 `/power-atlas/`가 포함되므로 이미지, 폰트, 스크립트는 상대 경로로 연결합니다.
+- [기존 ChatGPT 사이트](https://power-atlas-rack-modeling.bang001.chatgpt.site)는 별도로 운영하며 이 워크플로가 갱신하지 않습니다.
 
 ## 프로젝트 구성
 
