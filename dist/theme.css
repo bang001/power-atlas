@@ -1,0 +1,76 @@
+/* Power Atlas uses the InferenceX light palette for surfaces and controls.
+   https://github.com/SemiAnalysisAI/InferenceX-app/blob/9553f778dcdeee5f5e217b3ff564f83251cc3d18/packages/app/src/app/globals.css */
+:root {
+  color-scheme: light;
+  --pa-bg: #eef0f2;
+  --pa-surface: #ffffff;
+  --pa-panel: #f5f7f9;
+  --pa-ink: #131416;
+  --pa-text: #27272a;
+  --pa-muted: #535c67;
+  --pa-line: #c2ccd7;
+  --pa-grid: #dbe2e8;
+  --pa-input-border: #8995a2;
+  --pa-accent: #0b86d1;
+  --pa-accent-strong: #096aa5;
+  --pa-accent-soft: #e7f3fb;
+  --pa-accent-border: #87bee2;
+  --pa-hover: #f0f7fc;
+  --pa-focus: #096aa5;
+  --pa-amber: #f7b041;
+  --pa-amber-ink: #8b5203;
+  --pa-pass: #307a4f;
+  --pa-pass-bg: #edf6f0;
+  --pa-pass-border: #a2c6ae;
+  --pa-watch: #915502;
+  --pa-watch-bg: #fff4df;
+  --pa-watch-border: #e1bb7c;
+  --pa-fail: #bc2631;
+  --pa-fail-bg: #fff0f1;
+  --pa-fail-border: #e2a9ae;
+  --pa-unknown: #4e5b69;
+  --pa-unknown-bg: #eff2f5;
+  --pa-unknown-border: #c2ccd7;
+  --pa-caption: .75rem;
+  --pa-subtext: .8125rem;
+  --pa-label: .875rem;
+  --pa-font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+  --pa-font-mono: "IBM Plex Mono", "Pretendard Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Same-origin font files keep the model and numeric displays stable without a CDN. */
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("fonts/PretendardVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}

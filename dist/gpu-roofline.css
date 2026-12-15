@@ -1,0 +1,63 @@
+.gpu-roofline {
+  --gr-roof: var(--pa-ink);
+  --gr-prefill: var(--pa-accent-strong);
+  --gr-decode: var(--pa-amber-ink);
+  container-type: inline-size;
+}
+.gpu-roofline .mhead {padding-bottom: 12px;}
+.gr-body {padding: 0 clamp(12px, 2.4cqw, 24px) 16px;}
+.gr-specs, .gr-values {margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));}
+.gr-specs {padding: 9px 0; border-block: 1px solid var(--pa-line);}
+.gr-specs div, .gr-values div {padding-inline: 12px; border-left: 1px solid var(--pa-line);}
+.gr-specs div:first-child, .gr-values div:first-child {padding-left: 0; border: 0;}
+.gr-specs dt, .gr-values dt, .gr-x-title, .gr-y-title {font-size: var(--pa-caption); color: var(--pa-muted);}
+.gr-specs dd, .gr-values dd {margin: 2px 0 0; color: var(--pa-ink); font-family: var(--digits, var(--pa-font-mono), monospace); font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums;}
+.gr-chart {padding: 14px 0 9px;}
+.gr-chart svg {display: block; width: 100%; overflow: visible;}
+.gr-chart svg text {font-family: var(--digits, var(--pa-font-mono), monospace); font-size: var(--pa-caption); fill: var(--pa-muted); font-variant-numeric: tabular-nums;}
+.gr-y-title, .gr-x-title {font-family: var(--pa-font-sans, sans-serif); font-weight: 600;}
+.gr-x-title {text-align: center;}
+.gr-grid, .gr-axes, .gr-knee-guide, .gr-roof, .gr-gap {fill: none;}
+.gr-grid {stroke: var(--pa-grid); stroke-dasharray: 2 4;}
+.gr-axes {stroke: var(--pa-input-border);}
+.gr-knee-guide {stroke: var(--pa-muted); stroke-dasharray: 4 4;}
+.gr-roof {stroke: var(--gr-roof); stroke-width: 2.5; stroke-linejoin: round;}
+.gr-chart svg .gr-curve-name {font-family: var(--pa-font-sans, sans-serif); fill: var(--gr-roof); font-weight: 600;}
+.gr-knee {fill: var(--pa-surface); stroke: var(--gr-roof); stroke-width: 1.75;}
+[data-gr-phase="prefill"] {--phase-color: var(--gr-prefill);}
+[data-gr-phase="decode"] {--phase-color: var(--gr-decode);}
+.gr-point {cursor: pointer;}
+.gr-gap {stroke: var(--phase-color); stroke-width: 1.6; stroke-dasharray: 3 2; visibility: hidden;}
+.gr-hit {fill: transparent;}
+.gr-mark {fill: var(--phase-color); stroke: var(--pa-surface); stroke-width: 1.6;}
+.gr-ring {fill: none; stroke: var(--phase-color); stroke-width: 1.5; visibility: hidden;}
+.gr-point[aria-pressed=true] .gr-gap, .gr-point[aria-pressed=true] .gr-ring,
+.gr-point:hover .gr-ring, .gr-point:focus-visible .gr-ring {visibility: visible;}
+.gr-choices {display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 8px;}
+.gr-choices button {
+  min-height: 36px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 5px;
+  font-size: var(--pa-label); font-weight: 600; color: var(--pa-ink); background: var(--pa-surface);
+  border: 1px solid var(--pa-line); border-radius: 7px;
+}
+.gr-choices button span {color: var(--pa-muted); font-size: var(--pa-caption); font-weight: 500;}
+.gr-choices button[aria-pressed=true] {border-color: var(--pa-accent-strong); background: var(--pa-accent-soft); box-shadow: 0 0 0 1px var(--pa-accent-strong) inset;}
+.gr-choices button i {width: 9px; height: 9px; background: var(--phase-color);}
+.gr-choices button[data-gr-phase=prefill] i {border-radius: 50%;}
+.gr-detail {background: var(--pa-panel); border: 1px solid var(--pa-line); border-radius: 8px; padding: 10px 13px;}
+.gr-detail-title {display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 7px;}
+.gr-detail-title strong {color: var(--pa-ink); font-size: 14px;}
+.gr-detail-title span {font-size: var(--pa-subtext); color: var(--pa-text);}
+.gr-values dd {font-size: 16px;}
+.gr-values dd small {display: inline-block; font-family: var(--pa-font-sans, sans-serif); font-size: var(--pa-caption); font-weight: 500; letter-spacing: 0; color: var(--pa-muted);}
+.gr-method {margin-top: 10px; color: var(--pa-text); font-size: var(--pa-subtext);}
+.gr-method summary {display: list-item; width: fit-content; font-weight: 600; color: var(--pa-accent-strong);}
+.gr-method p {margin: 6px 0 0;}
+.gr-notice {margin: 5px 0; padding: 8px 11px; border-left: 3px solid var(--pa-amber); background: var(--pa-watch-bg); color: var(--pa-watch); font-size: var(--pa-label);}
+@container (max-width: 480px) {
+  .gr-specs div, .gr-values div {padding-inline: 7px;}
+  .gr-specs dd {font-size: var(--pa-subtext);}
+  .gr-detail {padding-inline: 9px;}
+  .gr-values dd {font-size: 14px;}
+  .gr-values dd small {display: block;}
+  .gr-choices button {min-height: 42px;}
+}

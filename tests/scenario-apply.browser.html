@@ -1,0 +1,139 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Power Atlas scenario import regression</title>
+<iframe title="Power Atlas" src="../dist/index.html"></iframe>
+<pre id="result">Running</pre>
+<script>
+document.querySelector("iframe").addEventListener("load", async event => {
+  const app = event.target.contentDocument;
+  const el = id => app.getElementById(id);
+  const profile = key => app.querySelector('[data-profile="' + key + '"]').click();
+  const change = (id, value) => {
+    el(id).value = value;
+    el(id).dispatchEvent(new Event("input", {bubbles: true}));
+  };
+  const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  async function importInputs(inputs) {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([JSON.stringify({inputs})], "scenario.json"));
+    const status = app.querySelector(".scenario-message");
+    const updated = new Promise(resolve => {
+      const observer = new MutationObserver(() => { observer.disconnect(); resolve(); });
+      observer.observe(status, {childList: true});
+    });
+    el("sc-file").files = transfer.files;
+    el("sc-file").dispatchEvent(new Event("change"));
+    await updated;
+    return status.textContent;
+  }
+  try {
+    const io = app.querySelector(".sc-io-menu");
+    const trigger = io.querySelector("summary");
+    trigger.click();
+    el("sc-export").focus();
+    el("sc-export").dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true}));
+    assert(!io.open && app.activeElement === trigger, "Escape did not close the file menu and restore focus");
+    trigger.click();
+    el("sc-preset").focus();
+    assert(!io.open && app.activeElement === el("sc-preset"), "File menu covered inputs after focus moved away");
+    trigger.click();
+    profile("liquid");
+    assert(!io.open, "File menu stayed open after a click outside");
+    change("nodes", 12);
+    profile("nvl");
+    for (const invalid of [
+      {nodes: 41}, {nodes: 2.5}, {nodes: "8"}, {model: "unlisted"},
+      {shards: 7}, {singleFeed: false}, {cduRackKW: {}},
+      {phase: "mix", mixPrefill: 150}, {cduPlace: "rack", cduRackOU: 6.25}
+    ]) {
+      const status = await importInputs({profile: "liquid", ...invalid});
+      assert(status.includes("적용하지 못했습니다"), "Accepted " + JSON.stringify(invalid));
+      assert(app.querySelector('[data-profile="nvl"]').getAttribute("aria-pressed") === "true", "Active platform changed");
+      profile("liquid");
+      assert(el("nodes").value === "12" && el("invalid").hidden, "Rejected file overwrote the saved target platform");
+      profile("nvl");
+    }
+    for (const invalid of [{nodes: 4}, {spaceLimit: 8}, {cduPlace: "rack"}]) {
+      assert((await importInputs({profile: "nvl", ...invalid})).includes("적용하지 못했습니다"), "Accepted fixed platform override");
+    }
+    assert((await importInputs({profile: "liquid", nodes: 9, model: "llama", phase: "decode",
+      mixPrefill: null, cduRackOU: null, singleFeed: null})).includes("불러왔습니다"), "Old or inactive blank fields blocked import");
+    assert(el("nodes").value === "9" && !el("sc-export").disabled && el("rkShelfFault").value === "n1", "Older inputs failed to restore");
+    assert(el("singleFeed").value === "", "Blank optional site field was not preserved");
+    change("phase", "mix");
+    change("cduPlace", "rack");
+    assert(el("invalid").hidden && el("mixPrefill").value === "50" && el("cduRackOU").value === "5",
+      "Enabling previously inactive null fields caused invalid state");
+
+    // A bad edit cannot invalidate the next share/export once the field is hidden.
+    change("mixPrefill", 37);
+    change("mixPrefill", 150);
+    assert(el("sc-share").disabled, "Shared an invalid active mix ratio");
+    change("phase", "prefill");
+    change("cduRackOU", 6);
+    change("cduRackOU", 6.25);
+    assert(el("sc-export").disabled, "Exported an invalid active CDU size");
+    const win = app.defaultView;
+    let saved;
+    win.addEventListener("powerplan:result", e => { saved = {...e.detail.s}; }, {once: true});
+    change("cduPlace", "row");
+    assert(!el("sc-share").disabled && !el("sc-export").disabled, "Inactive inputs blocked sharing");
+    assert((await importInputs(saved)).includes("불러왔습니다"), "Hidden invalid edits broke the saved scenario");
+    change("phase", "mix");
+    change("cduPlace", "rack");
+    assert(el("mixPrefill").value === "37" && el("cduRackOU").value === "6",
+      "Hiding an invalid edit lost the last valid input");
+
+    // Older versions could save invalid numbers left behind by a mode switch.
+    const old = {profile: "liquid", nodes: 9, phase: "prefill", mixPrefill: 150,
+      cduPlace: "row", cduRackOU: 6.25, cduRackKW: 123};
+    assert((await importInputs(old)).includes("불러왔습니다"), "Old inactive range errors blocked restore");
+    change("phase", "mix");
+    change("cduPlace", "rack");
+    assert(el("invalid").hidden && el("mixPrefill").value === "50" && el("cduRackOU").value === "5"
+      && el("cduRackKW").value === "123", "Restore should reset only invalid hidden values");
+
+    // In-panel graph links must keep the point selected for the linked curves.
+    el("tab-limits").click();
+    const point = app.querySelector('.pm-cell[data-col="0"][data-row="0"]');
+    point.click();
+    const preview = app.querySelector(".fc-preview");
+    assert(!preview.hidden && !app.querySelector(".pm-apply").disabled, "Expected an unapplied preview");
+    const navigated = new Promise(resolve => win.addEventListener("hashchange", resolve, {once: true}));
+    app.querySelector('a[href="#factorCurves"]').click();
+    await navigated;
+    assert(!preview.hidden && !app.querySelector(".pm-apply").disabled, "Curve link reset the map preview");
+    app.querySelector(".pm-apply").click();
+    assert(el("nodes").value === "3" && app.querySelector(".pm-apply").disabled,
+      "Could not apply the previewed rack scale after navigating to curves");
+
+    // Exercise a narrow table and a short desktop sidebar with the actual fonts loaded.
+    const frame = win.frameElement;
+    const resize = async (width, height) => {
+      frame.width = width;
+      frame.height = height;
+      await new Promise(resolve => win.requestAnimationFrame(() => win.requestAnimationFrame(resolve)));
+      await app.fonts.ready;
+    };
+    el("tab-work").click();
+    await resize(390, 844);
+    assert(el("phaseCompare").scrollWidth <= el("phaseCompare").clientWidth + 1, "Phase comparison clipped on mobile");
+    for (const cell of app.querySelectorAll("#workResults tbody td:not(:first-child)")) {
+      if (!cell.getClientRects().length) continue;
+      const range = app.createRange();
+      range.selectNodeContents(cell);
+      assert(range.getBoundingClientRect().height < 1.5 * parseFloat(win.getComputedStyle(cell).lineHeight),
+        "Power value wrapped inside a number: " + cell.textContent);
+    }
+    await resize(1024, 650);
+    for (const drawer of app.querySelectorAll("#inputs details")) drawer.open = true;
+    const sidebar = el("inputs");
+    sidebar.scrollTop = sidebar.scrollHeight;
+    assert(sidebar.scrollTop > 0 && el("reset").getBoundingClientRect().bottom <= sidebar.getBoundingClientRect().bottom + 1,
+      "Expanded sidebar hid its final controls");
+    document.getElementById("result").textContent = "PASS";
+  } catch (error) {
+    document.getElementById("result").textContent = "FAIL " + error.message;
+  }
+});
+</script>

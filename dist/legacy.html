@@ -1,0 +1,609 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Power Atlas | 랙 전력 설계</title><link rel="preload" as="font" type="font/woff2" href="fonts/PretendardVariable.woff2" crossorigin>
+  <link rel="stylesheet" href="theme.css"><style>:root{color-scheme:light;--radius:14px;--sans:var(--pa-font-sans);--mono:var(--pa-font-mono)}
+*,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--pa-bg);color:var(--pa-ink);font:14px/1.55 var(--sans);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}input,select,button{font:inherit;color:inherit}button,summary,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--pa-focus);outline-offset:2px}::selection{background:var(--pa-accent-soft)}a{color:var(--pa-accent-strong)}h1,h2,h3,p{margin:0}[hidden]{display:none!important}.skip{position:absolute;top:-80px;left:20px;background:var(--pa-surface);color:var(--pa-ink);border-radius:8px;padding:10px 18px;z-index:10}.skip:focus{top:6px}
+.site-head{border-bottom:1px solid var(--pa-line);background:var(--pa-surface)}.head-inner,.outer,.site-foot{width:min(100%,1536px);margin:auto;padding-left:clamp(20px,3.5vw,62px);padding-right:clamp(20px,3.5vw,62px)}.head-inner{height:60px;display:flex;align-items:center;gap:16px}.brand{display:flex;align-items:center;gap:10px;line-height:1;white-space:nowrap}.brand svg{width:31px;height:31px}.brand b{font-size:21px;letter-spacing:-.03em;font-weight:700}.head-rule{width:1px;height:18px;background:var(--pa-line)}.head-desc{font-size:var(--pa-subtext);color:var(--pa-text);font-weight:600}.proto{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:var(--pa-caption);color:var(--pa-accent-strong);border:1px solid var(--pa-line);border-radius:20px;padding:3px 10px;background:var(--pa-accent-soft);font-weight:600}.proto i{width:6px;height:6px;border-radius:50%;background:var(--pa-accent)}.page-intro{display:flex;align-items:flex-end;justify-content:space-between;margin:30px 0 25px;gap:20px}.page-intro h1{font-size:clamp(31px,3.4vw,48px);line-height:1.2;letter-spacing:-.028em;font-weight:700}.page-intro p{margin-top:9px;color:var(--pa-text);font-size:14px}.case-label{padding-left:15px;border-left:2px solid var(--pa-amber);align-self:center;max-width:40%;line-height:1.45}.case-label span{display:block;font-size:var(--pa-caption);color:var(--pa-muted);font-weight:650}.case-label b{font-size:13px;font-weight:650}
+.workspace{display:grid;grid-template-columns:clamp(240px,21vw,295px) minmax(0,1fr);align-items:start;gap:22px}.card{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:var(--radius)}.inputs{overflow:hidden}.input-title{display:flex;align-items:center;gap:10px;padding:18px 20px;background:var(--pa-panel);border-bottom:1px solid var(--pa-line)}.input-title h2{font-size:16px;font-weight:700;letter-spacing:-.02em}.ico{width:19px;height:19px;flex:none;fill:none;stroke:var(--pa-accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.input-group{padding:17px 18px 18px;border-bottom:1px solid var(--pa-line)}.input-group h3{font-size:13px;letter-spacing:-.015em;margin:0 0 12px;font-weight:700;color:var(--pa-ink)}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 10px}.fields label{display:block;font-size:var(--pa-caption);font-weight:600;color:var(--pa-text)}.all{grid-column:1/-1}.input-wrap,select{width:100%;height:35px;background:var(--pa-surface);border:1px solid var(--pa-input-border);border-radius:7px;margin-top:4px}.input-wrap{display:flex;align-items:center;padding:0 9px;gap:2px}.input-wrap:focus-within{border-color:var(--pa-focus);box-shadow:0 0 0 2px var(--pa-accent-soft)}.input-wrap input:focus-visible{outline:none}.input-wrap input{appearance:textfield;-moz-appearance:textfield;border:0;background:transparent;color:var(--pa-ink);width:100%;min-width:0;outline:none;padding:5px 0;font:600 13px var(--mono)}input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none;margin:0}.input-wrap small{color:var(--pa-muted);font-size:var(--pa-caption);font-weight:560;white-space:nowrap}.fields select{display:block;padding:0 8px;color:var(--pa-ink);font-size:var(--pa-subtext);font-weight:600}.fields label:has(input:disabled){opacity:.55}.advanced{padding:0 18px}.advanced summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 0;color:var(--pa-accent-strong);font-size:var(--pa-subtext);font-weight:650;list-style:none}.advanced summary::-webkit-details-marker{display:none}.advanced summary svg{width:15px;height:15px}.advanced[open] summary svg{transform:rotate(180deg)}.advanced .fields{padding-bottom:18px}.result-area{min-width:0}.tabs{display:flex;gap:5px;align-items:center;border-bottom:1px solid var(--pa-line);margin:0 0 13px}.tabs button{position:relative;border:0;color:var(--pa-text);font-size:13px;font-weight:650;background:none;padding:6px 13px 11px;line-height:1.35}.tabs button:first-child{padding-left:3px;padding-right:16px}.tabs button[aria-selected=true]{color:var(--pa-accent-strong)}.tabs button[aria-selected=true]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--pa-accent);border-radius:3px 3px 0 0}.tabs button:hover{color:var(--pa-accent-strong);background:var(--pa-panel)}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{padding:15px 15px 13px;min-width:0;display:flex;flex-direction:column}.metric>div:first-child{font-size:var(--pa-subtext);color:var(--pa-text);font-weight:670}.metric-value{display:flex;align-items:baseline;gap:6px;margin:9px 0 5px;line-height:1.12;min-height:37px;flex-wrap:wrap}.metric-value b{font-family:var(--mono);font-size:clamp(25px,2.8vw,40px);letter-spacing:-.03em;font-weight:600;font-variant-numeric:tabular-nums;line-height:1}.metric-value small{font-size:var(--pa-subtext);font-weight:600;color:var(--pa-text);white-space:nowrap}.metric p{font-size:var(--pa-caption);color:var(--pa-muted);margin-top:auto;line-height:1.5}.main-metric{background:var(--pa-accent-strong);border-color:var(--pa-accent-strong);color:var(--pa-surface)}.main-metric>div:first-child,.main-metric p,.main-metric .metric-value small{color:var(--pa-surface)}.tab-panel{margin-top:14px;display:grid;gap:14px}.status{display:flex;align-items:flex-start;gap:9px;padding:12px 16px;background:var(--pa-pass-bg);border:1px solid var(--pa-pass-border);border-radius:10px;color:var(--pa-pass)}.status-dot{width:8px;height:8px;flex:none;border-radius:50%;background:currentColor;margin-top:5px}.status strong{font-size:13px;line-height:1.5}.status p{font-size:var(--pa-subtext);color:inherit;line-height:1.5;margin-top:2px}.status.bad,.status.fail,.status[data-state=bad],.status[data-state=fail]{background:var(--pa-fail-bg);color:var(--pa-fail);border-color:var(--pa-fail-border)}.status.warn,.status[data-state=warn]{background:var(--pa-watch-bg);border-color:var(--pa-watch-border);color:var(--pa-watch)}
+.module{overflow:hidden}.module-head{padding:17px 19px 13px}.module h2,.method h2{font-size:17px;letter-spacing:-.02em;font-weight:700;line-height:1.45}.module-head p{font-size:var(--pa-subtext);color:var(--pa-text);margin-top:3px}.table-wrap{overflow:auto;overscroll-behavior-x:contain}table{width:100%;border-collapse:collapse;border-spacing:0;line-height:1.42;font-size:var(--pa-subtext);font-variant-numeric:tabular-nums;text-align:left}th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--pa-grid);white-space:nowrap}th{font-size:var(--pa-caption);letter-spacing:.012em;color:var(--pa-muted);font-weight:660;background:var(--pa-panel);border-top:1px solid var(--pa-grid)}td{color:var(--pa-text)}th:first-child,td:first-child{text-align:left;padding-left:19px}th:last-child,td:last-child{padding-right:19px}td:first-child{font-weight:600;color:var(--pa-ink)}tbody tr:last-child td{border-bottom:none}tbody tr:nth-child(2n){background:var(--pa-panel)}tbody tr:hover{background:var(--pa-hover)}.pos,.ok,.pass,.good{color:var(--pa-pass)}.neg,.bad,.fail,.over{color:var(--pa-fail)}.warn{color:var(--pa-watch)}td.good,td.ok,td.pos,td.bad,td.neg{font-weight:650}.map-wrap{text-align:center;padding:0 20px;max-width:900px;margin:0 auto}#phaseMap{display:block;width:100%;height:auto;max-height:365px;overflow:visible;font-family:var(--sans);font-variant-numeric:tabular-nums}.chart-caption{margin:0 19px 16px;padding-top:9px;color:var(--pa-text);font-size:var(--pa-subtext);border-top:1px solid var(--pa-grid)}.chart-caption:empty{display:none}.method{padding:20px;line-height:1.7}.method h2{font-size:19px}.method h3{font-size:15px;letter-spacing:-.025em;margin:22px 0 4px}.method p,.method li{font-size:13px;color:var(--pa-text);margin:5px 0}.method ul,.method ol{padding-left:20px}.method a{color:var(--pa-accent-strong);text-decoration-color:var(--pa-line);text-underline-offset:3px}.method code{font-family:var(--mono);font-size:.95em;background:var(--pa-panel);color:var(--pa-ink);border-radius:4px;padding:1px 4px}.method table{display:block;overflow:auto}.method table th:first-child,.method table td:first-child{padding-left:9px}.site-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;color:var(--pa-muted);font-size:var(--pa-caption);margin-top:30px;padding-top:12px;padding-bottom:23px;border-top:1px solid var(--pa-line)}.site-foot b{font-size:var(--pa-subtext);letter-spacing:-.03em}
+@media(min-width:1450px){.workspace{gap:26px}.metric{padding:18px 18px 15px}.metric-value b{font-size:43px}}
+@media(max-width:1050px){.head-inner,.outer,.site-foot{padding-left:20px;padding-right:20px}.workspace{grid-template-columns:226px minmax(0,1fr);gap:14px}.metric-grid{gap:7px}.metric{padding:12px 10px}.input-group,.advanced{padding-left:14px;padding-right:14px}.metric-value b{font-size:28px}.module-head{padding:15px 15px 11px}td,th{padding:7px 8px}th:first-child,td:first-child{padding-left:15px}th:last-child,td:last-child{padding-right:15px}}
+@media(max-width:780px){.workspace{grid-template-columns:1fr}.inputs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.input-title,.advanced{grid-column:1/-1}.input-title{padding:12px 15px}.input-group{padding:12px 13px;border-right:1px solid var(--pa-line)}.input-group:nth-child(4){border-right:0}.fields{gap:7px}.page-intro{margin:22px 0 18px}.advanced[open] .fields{grid-template-columns:repeat(3,minmax(0,1fr))}.advanced[open] label{grid-column:auto}.metric-value b{font-size:31px}}
+@media(max-width:570px){.head-inner,.outer,.site-foot{padding-left:14px;padding-right:14px}.head-inner{height:53px;gap:9px}.head-desc{font-size:var(--pa-caption)}.brand b{font-size:18px}.brand svg{width:27px;height:27px}.page-intro{display:block}.page-intro h1{font-size:34px}.page-intro p{font-size:var(--pa-subtext)}.case-label{margin-top:10px;max-width:100%;padding-left:8px;display:flex;align-items:center;gap:7px}.inputs{grid-template-columns:repeat(2,minmax(0,1fr))}.input-group:nth-child(3){border-right:none}.input-group:nth-child(4){grid-column:1/-1}.input-group:nth-child(4) .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.input-group:nth-child(4) label{grid-column:auto}.advanced[open] .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{padding:8px 9px 10px;font-size:var(--pa-subtext)}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:12px 14px}.metric-value{margin:7px 0 3px;min-height:30px}.module-head p,.chart-caption{font-size:var(--pa-caption)}.map-wrap{padding:0 4px}.module h2{font-size:16px}.table-wrap table{font-size:var(--pa-caption)}.module-head{padding:13px 13px 9px}th:first-child,td:first-child{padding-left:12px}th:last-child,td:last-child{padding-right:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body{background:var(--pa-surface)}.main-metric{background:var(--pa-surface);border-color:var(--pa-line);color:var(--pa-ink)}.main-metric>div:first-child,.main-metric p,.main-metric .metric-value small{color:var(--pa-text)}.site-head,.tabs,.site-foot{display:none}.outer{padding:0;width:100%}.workspace{display:block}.inputs{display:none}.tab-panel[hidden]{display:grid!important}.metric-grid{grid-template-columns:repeat(4,1fr)}.card,.status{break-inside:avoid}.module{margin-bottom:8px}.page-intro{margin:0 0 16px}.table-wrap{overflow:visible}}
+
+.actions{padding:10px 18px 16px}.actions button{width:100%;padding:6px 12px;background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:6px;font-size:var(--pa-subtext);color:var(--pa-accent-strong)}
+.meter{display:block;width:55px;height:3px;margin:3px 0 0 auto;background:var(--pa-grid);border-radius:2px;overflow:hidden}.meter i{background:var(--pa-accent);display:block;height:100%}.bad .meter i{background:var(--pa-fail)}
+.visual-pair{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(245px,1fr);gap:12px;align-items:stretch}
+.visual-pair .map-wrap{padding:0 10px}.visual-pair .chart-module{display:flex;flex-direction:column}.visual-pair .map-wrap{margin:auto 0;width:100%}.rv-stage{height:auto}
+.method .table-wrap{margin:12px 0}.method ol,.method ul{padding-left:23px}.method li+li{margin-top:6px}.method h3{margin-top:22px}.method p{margin-top:10px}
+@media(max-width:1180px){.visual-pair{grid-template-columns:minmax(0,1fr)}.rackview .rv-content{grid-template-columns:minmax(140px,215px) minmax(160px,1fr)}.rackview .rv-drawing{height:205px}.rackview .rv-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:center}}
+@media(max-width:490px){.rackview .rv-content{grid-template-columns:1fr 1fr}.rackview .rv-legend{display:flex}}
+</style></head><body><a class="skip" href="#results">계산 결과로 이동</a>
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="var(--pa-accent)"/><g stroke="var(--pa-surface)" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 22V12l5-3v10l5-3V7l8 4v10l-8 5-5-3v-4"/><path d="m17 16 8-5"/></g></svg><b>Power Atlas</b></div>
+    <span class="head-rule"></span><span class="head-desc">AI 시스템 전력 설계</span>
+    <span class="proto"><i></i>설계 시안</span>
+  </div>
+</header>
+<main class="outer">
+  <div class="page-intro"><div><h1>랙 전력 설계</h1><p>가상 8 GPU 트레이의 운전 전력과 랙당 수용 가능한 노드 수를 계산합니다.</p></div><div class="case-label"><span>현재 구성</span><b id="currentCase">—</b></div></div>
+  <div class="workspace">
+    <aside class="inputs card" aria-label="시나리오 입력">
+      <div class="input-title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6m5 0h7M3 12h12m5 0h1M3 18h3m5 0h10"/><circle cx="11.5" cy="6" r="2.5"/><circle cx="17.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><h2>설계 조건</h2></div>
+      <div class="input-group"><h3>구성 및 워크로드</h3>
+        <div class="fields">
+          <label>랙당 노드 수<span class="input-wrap"><input id="nodes" type="number" step="1" min="1" max="128"/><small>개</small></span></label>
+          <label>시스템 랙 수<span class="input-wrap"><input id="racks" type="number" step="1" min="1" max="1024"/><small>대</small></span></label>
+          <label class="all">실행 단계<select id="phase"><option value="prefill">프리필 · Prefill</option><option value="decode">디코드 · Decode</option><option value="idle">유휴 · Idle</option></select></label>
+        </div>
+      </div>
+      <div class="input-group"><h3>랙 예산</h3>
+        <div class="fields">
+          <label>AC 입력 한도<span class="input-wrap"><input id="acLimit" type="number" min="0.1" step="any"/><small>kW</small></span></label>
+          <label>전원 셸프 수<span class="input-wrap"><input id="shelves" type="number" min="1" max="64" step="1"/><small>개</small></span></label>
+          <label>가용 장착 높이<span class="input-wrap"><input id="ouLimit" type="number" min="1" step="any"/><small>OU</small></span></label>
+          <label>운전 중량 한도<span class="input-wrap"><input id="massLimit" type="number" min="1" step="any"/><small>kg</small></span></label>
+        </div>
+      </div>
+      <div class="input-group"><h3>냉각 배치</h3><div class="fields">
+        <label class="all">CDU 위치<select id="cdu"><option value="rack">랙 내부 · In-rack</option><option value="row">열 단위 공유 · In-row</option></select></label>
+        <label class="all">랙별 2차측 공급 유량<span class="input-wrap"><input id="flow" type="number" min="0.1" step="any"/><small>L/min</small></span></label>
+        <label class="all">CDU 운전 조건<select id="coolingFault"><option value="duty">지정 운전 대수</option><option value="unit">CDU 섀시 1대 정지</option></select></label>
+        <label class="all" id="rowUnitsLabel">행 전체 공유 CDU 설치 대수<span class="input-wrap"><input id="rowUnits" type="number" min="1" max="256" step="1"/><small>대</small></span></label>
+      </div></div>
+      <details class="advanced"><summary>모델 계수 조정<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="fields">
+        <label class="all">프리필 GPU 보드 전력<span class="input-wrap"><input id="gpuPrefill" type="number" min="0" step="any"/><small>W/GPU</small></span></label>
+        <label class="all">디코드 GPU 보드 전력<span class="input-wrap"><input id="gpuDecode" type="number" min="0" step="any"/><small>W/GPU</small></span></label>
+        <label class="all">랙당 스케일업 스위치 트레이<span class="input-wrap"><input id="nvTrays" type="number" min="1" max="8" step="1"/><small>개</small></span></label>
+        <label class="all">Leaf 스위치 섀시 1대 DC 전력<span class="input-wrap"><input id="leafW" type="number" min="100" max="2500" step="any"/><small>W</small></span></label>
+        <label class="all">2차측 공급·환수 온도차<span class="input-wrap"><input id="deltaT" type="number" min="0.1" step="any"/><small>°C</small></span></label>
+        <label class="all">In-row CDU 1대 유효 용량<span class="input-wrap"><input id="rowCap" type="number" min="0.1" step="any"/><small>kWth</small></span></label>
+        <label class="all">셸프 AC→DC 효율<span class="input-wrap"><input id="shelfEfficiency" type="number" min="1" max="100" step="any"/><small>%</small></span></label>
+      </div></details><div class="actions"><button id="resetModel" type="button">기본 구성 복원</button></div>
+    </aside>
+    <div class="result-area" id="results">
+      <div class="tabs" role="tablist" aria-label="설계 보기"><button type="button" id="tab-overview" data-tab="overview" role="tab" aria-controls="panel-overview" aria-selected="true" class="active">설계 개요</button><button type="button" id="tab-accounting" data-tab="accounting" role="tab" aria-controls="panel-accounting" aria-selected="false">전력 명세</button><button type="button" id="tab-method" data-tab="method" role="tab" aria-controls="panel-method" aria-selected="false">계산 방법·출처</button></div>
+      <div class="metric-grid" aria-label="설계 결과 요약">
+        <article class="metric card"><div>노드 전력</div><div class="metric-value"><b id="kNode">—</b><small>kW</small></div><p>선택 단계 · 노드 DC</p></article>
+        <article class="metric card"><div>랙 입력</div><div class="metric-value"><b id="kRack">—</b><small>kW</small></div><p>선택 단계 · 랙 AC</p></article>
+        <article class="metric card main-metric"><div>시스템 입력</div><div class="metric-value"><b id="kSystem">—</b><small>kW</small></div><p>선택 단계 · 랙 + 공유 장비</p></article>
+        <article class="metric card"><div>랙당 최대 노드</div><div class="metric-value"><b id="kMax">—</b><small>대</small></div><p id="kMaxNote">입력한 제약 기준</p></article>
+      </div>
+      <section class="tab-panel" role="tabpanel" aria-labelledby="tab-overview" id="panel-overview" data-panel="overview">
+        <div class="status" id="statusBox" role="status"><i class="status-dot"></i><div><strong id="statusTitle">설계 상태</strong><p id="statusDetail"></p></div></div>
+        <div class="visual-pair"><section class="card module chart-module"><div class="module-head"><div><h2>노드 수와 유량의 설계 가능 영역</h2><p>랙당 노드 수와 2차측 유량을 바꿔 각 조합이 모델 제약을 만족하는지 확인합니다.</p></div></div>
+          <div class="map-wrap"><svg id="phaseMap" viewBox="0 0 570 284" role="img" aria-label="노드 수와 랙별 2차측 공급 유량에 따른 허용 영역"></svg></div><p id="mapCaption" class="chart-caption"></p>
+        </section><section class="card module rackview" aria-labelledby="rackview-title">
+  <style>
+    .rackview{min-width:0;align-self:stretch}.rackview .module-head{padding-bottom:8px}
+    .rackview .rv-stage{padding:0 14px 12px}.rackview .rv-strip{display:flex;justify-content:space-between;align-items:baseline;gap:5px;font-size:var(--pa-caption);color:var(--pa-text);margin-bottom:8px;line-height:1.35;font-variant-numeric:tabular-nums}.rackview .rv-used{font-weight:680;color:var(--pa-ink)}.rackview .rv-used.over{color:var(--pa-fail)}.rackview .rv-content{display:grid;grid-template-columns:minmax(89px,1fr) minmax(105px,1.05fr);align-items:stretch;gap:10px}.rackview .rv-drawing{display:block;width:100%;height:215px;min-width:0;overflow:visible}.rackview .rv-legend{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:6px}.rackview .rv-key{display:grid;grid-template-columns:7px minmax(0,1fr);align-items:start;gap:6px;line-height:1.25}.rackview .rv-key i{display:block;width:7px;height:7px;border-radius:2px;margin-top:3px}.rackview .rv-key strong{display:block;color:var(--pa-text);font-size:var(--pa-caption);font-weight:650;overflow-wrap:anywhere}.rackview .rv-key small{display:block;color:var(--pa-muted);font-size:9px;margin-top:1px;font-variant-numeric:tabular-nums}.rackview .rv-shade{margin-top:10px;border-top:1px solid var(--pa-line);padding-top:8px;font-size:var(--pa-caption);color:var(--pa-text);line-height:1.55}.rackview .rv-caption{font-size:var(--pa-caption);line-height:1.5;margin:4px 0 0;color:var(--pa-muted)}.rackview .rv-msg{color:var(--pa-fail);font-weight:650}.rackview .rv-msg:empty{display:none}
+    @media(max-width:700px){.rackview .rv-content{grid-template-columns:minmax(100px,150px) minmax(110px,1fr)}.rackview .rv-stage{padding-left:18px;padding-right:18px}.rackview .rv-legend{gap:6px}}
+  </style>
+  <div class="module-head"><div><h2 id="rackview-title">랙 배치도</h2><p>장비별 점유 높이와 운전 중량</p></div></div>
+  <div class="rv-stage">
+    <div class="rv-strip"><span class="rv-used">—</span><span class="rv-mass">—</span></div>
+    <div class="rv-content"><svg class="rv-drawing" viewBox="0 0 127 226" role="img" aria-label="입력한 OU 한도에 맞춘 랙 점유도"></svg><div class="rv-legend" aria-label="장비별 점유 높이와 중량"></div></div>
+    <div class="rv-shade"><div class="rv-msg"></div><p class="rv-caption">수직 길이는 OU에 비례합니다. 장비 순서는 설계 예시입니다.</p></div>
+  </div>
+  <script>
+  (() => {
+    const view = document.currentScript.closest('.rackview')
+    const svg = view.querySelector('.rv-drawing')
+    const el = name => view.querySelector('.rv-' + name)
+    window.addEventListener('powerplan:invalid', () => {
+      svg.replaceChildren(); el('legend').replaceChildren(); el('used').textContent = '—';
+      el('mass').textContent = '—'; el('msg').textContent = '유효한 설계 조건을 입력하세요.';
+    });
+    const format = number => new Intl.NumberFormat('ko-KR', {maximumFractionDigits:1}).format(number)
+    const line = (x1,y1,x2,y2,color,width=1) => '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="'+width+'"/>'
+    const rect = (x,y,w,h,fill,rx=0) => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+fill+'"/>'
+    const text = (x,y,value,color,size,anchor='start') => '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'" font-family="system-ui,sans-serif">'+value+'</text>'
+    window.addEventListener('powerplan:result', event => {
+      const {s, ev} = event.detail
+      if (!s || !ev) return
+      const limit = +s.ouLimit
+      if (!Number.isFinite(limit) || limit <= 0) {
+        svg.replaceChildren()
+        el('legend').replaceChildren()
+        el('used').textContent = '—'
+        el('mass').textContent = '—'
+        el('msg').textContent = '양수인 OU 한도를 입력하세요.'
+        return
+      }
+      const items = [
+        {name:'서비스 공간·기본 중량', short:'기본', count:1, h:2, kg:320, color:'#A7B5C3'},
+        {name:'전원 셸프', short:'셸프', count:+s.shelves, h:1, kg:28, color:'var(--pa-amber)'},
+        {name:'스케일업 트레이', short:'스케일업', count:+s.nvTrays, h:1, kg:30, color:'#735AA4'},
+        {name:'Leaf 스위치', short:'Leaf', count:2, h:1, kg:16, color:'#334D6D'},
+        {name:'In-rack CDU', short:'CDU', count:s.cdu==='rack'?1:0, h:5, kg:120, color:'#429AA6'},
+        {name:'컴퓨트 노드', short:'노드', count:+s.nodes, h:4, kg:138, color:'var(--pa-accent)'}
+      ]
+      const held = Number.isFinite(+ev.ou) ? +ev.ou : items.reduce((sum,it)=>sum+it.count*it.h,0)
+      const mass = Number.isFinite(+ev.mass) ? +ev.mass : items.reduce((sum,it)=>sum+it.count*it.kg,0)
+      const top = 17, bottom = 207, rackHeight = bottom-top
+      const px = ou => bottom - (ou/limit)*rackHeight
+      const overflow = Math.max(0,held-limit)
+      const shortfall = Math.max(0,mass-(+s.massLimit))
+      const notes = []
+      if (overflow>0.001) notes.push('높이 '+format(overflow)+' OU 초과 · 상단에서 잘림')
+      if (shortfall>0.001) notes.push('중량 '+format(shortfall)+' kg 초과')
+      el('msg').textContent = notes.join(' / ')
+      el('used').textContent = format(held)+' / '+format(limit)+' OU'
+      el('used').classList.toggle('over',overflow>0.001)
+      el('mass').textContent = format(mass)+' kg'
+      el('mass').style.color = shortfall>0.001?'var(--pa-fail)':''
+      el('legend').innerHTML = items.slice().reverse().map(it => {
+        const count = it.short==='기본'?'':' × '+format(it.count)
+        return '<div class="rv-key"><i style="background:'+it.color+'"></i><div><strong>'+it.name+count+'</strong><small>'+format(it.h*it.count)+' OU · '+format(it.kg*it.count)+' kg</small></div></div>'
+      }).join('')
+      let graph = '<title>랙 점유 '+format(held)+' OU, 한도 '+format(limit)+' OU</title>'
+      graph += rect(28,top-4,85,rackHeight+8,'var(--pa-grid)',3)
+      graph += rect(35,top,71,rackHeight,'var(--pa-bg)')
+      graph += rect(32,top,2,rackHeight,'var(--pa-line)')+rect(107,top,2,rackHeight,'var(--pa-line)')
+      const markStep = Math.max(1, Math.ceil(limit/32))
+      for (let m=0; m<limit; m+=markStep) {
+        const y = px(m)
+        graph += line(32,y,34,y,'var(--pa-muted)',.65)+line(107,y,109,y,'var(--pa-muted)',.65)
+      }
+      for (const ou of [0,limit/2,limit]) {
+        const y=px(ou)
+        graph += line(21,y,27,y,'var(--pa-input-border)',.8)+text(19,y+2.5,format(ou),'var(--pa-muted)',8,'end')
+      }
+      graph += text(19,8,'OU','var(--pa-muted)',8,'end')
+      let first=0
+      for (const it of items) {
+        const last=first+it.h*it.count
+        if (last>first && first<limit) {
+          const y=px(Math.min(last,limit)), height=px(first)-y
+          graph += rect(35.5,y,70,height,it.color)
+          const subdivisions = Math.min(128,Math.floor((Math.min(last,limit)-first)/it.h))
+          for (let j=0;j<=subdivisions;j++) {
+            const seam=px(first+j*it.h)
+            graph += line(35.5,seam,105.5,seam,'var(--pa-surface)',.8)
+          }
+        }
+        first=last
+      }
+      const headroom = Math.max(limit-held,0)
+      if (headroom>0 && (headroom/limit)*rackHeight>17) graph += text(70.5,top+((headroom/limit)*rackHeight)/2+3,'여유 '+format(headroom),'var(--pa-muted)',8,'middle')
+      if (overflow>.001) graph += line(27,top,114,top,'var(--pa-fail)',2)+'<path d="M108 10l4-6 4 6z" fill="var(--pa-fail)"/>'
+      graph += rect(31,bottom+5,9,3,'var(--pa-muted)',1)+rect(101,bottom+5,9,3,'var(--pa-muted)',1)
+      svg.innerHTML=graph
+    })
+  })()
+  </script>
+</section>
+</div>
+        <section class="card module"><div class="module-head"><div><h2>제약별 잔여 용량</h2><p>모든 노드의 동시 설계 부하 기준입니다. 유량·열교환·공랭을 개별 검사하며, 현장 배관과 바닥 점하중은 추가 검증 대상입니다.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>항목</th><th>예산·한도</th><th>설계 수요</th><th>잔여·초과</th></tr></thead><tbody id="constraintRows"></tbody></table></div>
+        </section>
+        <section class="card module"><div class="module-head"><div><h2>CDU 배치 비교</h2><p>같은 노드 구성에서 랙 내부 CDU와 공유 CDU의 전력·수용량을 비교합니다.</p></div></div>
+          <div class="table-wrap"><table><thead><tr><th>CDU 위치</th><th>노드/랙</th><th>랙 입력</th><th>시스템 입력</th><th>최대 노드/랙</th><th>판정</th></tr></thead><tbody id="compareRows"></tbody></table></div>
+        </section>
+      </section>
+      <section class="tab-panel" role="tabpanel" aria-labelledby="tab-accounting" id="panel-accounting" data-panel="accounting" hidden>
+        <section class="card module"><div class="module-head"><div><h2>랙 전력 명세</h2><p>부품의 전력과 변환 손실을 전기 계측 경계별로 확인합니다.</p></div></div><div class="table-wrap"><table><thead><tr><th>항목</th><th>수량</th><th>단위 전력</th><th>합계</th><th>경계</th></tr></thead><tbody id="ledgerRows"></tbody></table></div></section>
+        <section class="card module"><div class="module-head"><div><h2>시스템 전력 명세</h2><p>전체 랙 입력과 공유 장비 입력을 시스템 경계에서 합산합니다.</p></div></div><div class="table-wrap"><table><thead><tr><th>항목</th><th>수량 또는 식</th><th>전력</th></tr></thead><tbody id="systemRows"></tbody></table></div></section>
+<section id="pp-calibration" aria-labelledby="ppcal-title">
+  <div class="ppcal-heading">
+    <div>
+      <h3 id="ppcal-title">PDU 실측으로 랙 전력 검증</h3>
+      <p>랙 1대의 모든 전원 피드(A/B)를 합산한 누적 전력량을 입력합니다. 시작·종료 시각과 토큰 집계 구간을 맞춰 주세요.</p>
+    </div>
+  </div>
+  <div class="ppcal-inputs">
+    <label for="ppcal-start">시작 누적 전력량 (Wh)
+      <input id="ppcal-start" type="number" min="0" step="any" placeholder="Wh" inputmode="decimal">
+    </label>
+    <label for="ppcal-end">종료 누적 전력량 (Wh)
+      <input id="ppcal-end" type="number" min="0" step="any" placeholder="Wh" inputmode="decimal">
+    </label>
+    <label for="ppcal-seconds">측정 시간 (s)
+      <input id="ppcal-seconds" type="number" min="0" step="any" placeholder="초" inputmode="decimal">
+    </label>
+    <label for="ppcal-tokens">같은 랙의 출력 토큰 수
+      <input id="ppcal-tokens" type="number" min="0" step="1" placeholder="선택 입력" inputmode="numeric" aria-describedby="ppcal-scope">
+    </label>
+  </div>
+  <p id="ppcal-scope">출력 토큰은 해당 랙이 단독으로 처리한 서비스의 같은 구간 집계입니다. 여러 랙이 한 요청을 공동 처리하면 전체 참여 랙의 전력을 별도로 합산해야 합니다.</p>
+  <label class="ppcal-confirm" for="ppcal-match">
+    <input id="ppcal-match" type="checkbox">
+    <span>실측 구간의 장비 구성, 부하 단계와 AC 계측 범위가 현재 모델의 랙 운전 조건과 일치합니다.</span>
+  </label>
+  <div class="ppcal-results" aria-live="polite" aria-atomic="true">
+    <div><span>실측 평균 랙 전력</span><strong id="ppcal-mean">—</strong></div>
+    <div><span>모델 오차 (모델 − 실측)</span><strong id="ppcal-error">—</strong></div>
+    <div><span>실측 J / 출력 토큰</span><strong id="ppcal-eff">—</strong></div>
+  </div>
+  <p id="ppcal-status" aria-live="polite"></p>
+  <details>
+    <summary>계산식과 계측 범위</summary>
+    <p>ΔWh = 종료값 − 시작값. 평균 랙 전력(kW) = 3.6 × ΔWh ÷ 측정 시간(s). 모델 오차(%) = 100 × (모델 랙 운전 kW − 실측 평균 kW) ÷ 실측 평균 kW. 양수는 모델의 과대 추정입니다.</p>
+    <p>J/출력 토큰 = 3,600 × ΔWh ÷ 같은 구간에 생성한 출력 토큰 수. 계측기에 포함된 prefill, decode, 유휴 시간과 랙 내 보조장치의 에너지를 모두 반영합니다. 입력 토큰 처리 에너지도 이 구간에 발생하면 분자에 들어갑니다. 누적 계량기가 중간에 리셋된 경우 연속된 구간으로 다시 입력해 주세요.</p>
+  </details>
+</section>
+<style>
+  #pp-calibration {margin:1.25rem 0;padding:1.15rem 1.25rem;border:1px solid var(--pa-line);border-radius:14px;background:var(--pa-surface);color:var(--pa-ink);line-height:1.55;text-align:left}
+  #pp-calibration *,#pp-calibration *::before,#pp-calibration *::after {box-sizing:border-box}
+  #pp-calibration h3 {margin:0;color:var(--pa-ink);font-size:1.13rem}
+  #pp-calibration p {margin:.42rem 0 0;font-size:.84rem;color:var(--pa-text);line-height:1.6}
+  #pp-calibration .ppcal-inputs,#pp-calibration .ppcal-results {display:grid;gap:.65rem;margin-top:1rem}
+  #pp-calibration .ppcal-inputs {grid-template-columns:repeat(auto-fit,minmax(min(142px,100%),1fr))}
+  #pp-calibration .ppcal-inputs label {display:block;font-size:.78rem;font-weight:650;color:var(--pa-text)}
+  #pp-calibration .ppcal-inputs input {display:block;width:100%;margin-top:.28rem;border:1px solid var(--pa-input-border);border-radius:6px;background:var(--pa-surface);color:var(--pa-ink);padding:.55rem .65rem;font:inherit;font-weight:500}
+  #pp-calibration .ppcal-confirm {display:flex;align-items:flex-start;gap:.55rem;margin:.85rem 0;color:var(--pa-text);font-size:.84rem;cursor:pointer;font-weight:500}
+  #pp-calibration .ppcal-confirm input {appearance:auto;display:inline-block;width:1rem;height:1rem;margin:.17rem 0 0;flex:none;accent-color:var(--pa-accent-strong)}
+  #pp-calibration .ppcal-results {grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin-top:.55rem}
+  #pp-calibration .ppcal-results>div {background:var(--pa-panel);border:1px solid var(--pa-line);border-radius:8px;padding:.7rem .85rem}
+  #pp-calibration .ppcal-results span {display:block;color:var(--pa-text);font-size:.75rem}
+  #pp-calibration .ppcal-results strong {display:block;color:var(--pa-accent-strong);font:650 1.13rem/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  #pp-calibration #ppcal-status {font-size:.78rem;margin:.5rem 0 0}
+  #pp-calibration details {padding:0;border:0;margin:.75rem 0 0;background:transparent}
+  #pp-calibration summary {display:list-item;cursor:pointer;color:var(--pa-accent-strong);font-size:.82rem;font-weight:650}
+  #pp-calibration :focus-visible {outline:2px solid var(--pa-accent-strong);outline-offset:2px}
+  @media print {#pp-calibration {break-inside:avoid}}
+</style>
+<script>
+(() => {
+  'use strict';
+  const section = document.getElementById('pp-calibration');
+  const get = name => section.querySelector('#ppcal-' + name);
+  const start = get('start'), end = get('end'), seconds = get('seconds'), tokens = get('tokens');
+  const match = get('match'), mean = get('mean'), error = get('error'), efficiency = get('eff'), status = get('status');
+  const fmt = new Intl.NumberFormat('ko-KR', {maximumSignificantDigits: 5});
+  const percentFmt = new Intl.NumberFormat('ko-KR', {maximumFractionDigits: 2, signDisplay:'exceptZero'});
+  let model = null;
+  let previousConfig = '';
+  function draw() {
+    const has = el => el.value !== '' && Number.isFinite(el.valueAsNumber);
+    const readings = has(start) && has(end);
+    const validReadings = readings && start.valueAsNumber >= 0 && end.valueAsNumber >= start.valueAsNumber;
+    const durationValid = has(seconds) && seconds.valueAsNumber > 0;
+    const energyWh = validReadings ? end.valueAsNumber - start.valueAsNumber : null;
+    const observed = validReadings && durationValid ? 3.6 * energyWh / seconds.valueAsNumber : null;
+    const tokenCount = tokens.valueAsNumber;
+    const tokenValid = Number.isSafeInteger(tokenCount) && tokenCount >= 0;
+    mean.textContent = Number.isFinite(observed) ? fmt.format(observed) + ' kW' : '—';
+    efficiency.textContent = Number.isFinite(observed) && tokenValid && tokenCount > 0
+      ? fmt.format(3600 * energyWh / tokenCount) + ' J/tok' : '—';
+    error.textContent = Number.isFinite(observed) && observed > 0 && model !== null && match.checked
+      ? percentFmt.format(100 * (model - observed) / observed) + '%' : '—';
+    const messages = [];
+    if (readings && !validReadings) messages.push('누적값은 0 이상이며 종료값이 시작값 이상이어야 합니다.');
+    if (has(seconds) && !durationValid) messages.push('측정 시간은 0보다 커야 합니다.');
+    if (has(tokens) && !tokenValid) messages.push('출력 토큰 수는 0 이상의 정수로 입력해 주세요.');
+    if (tokenValid && tokenCount === 0) messages.push('출력 토큰이 0개인 구간은 J/출력 토큰을 계산할 수 없습니다.');
+    if (observed === 0 && match.checked) messages.push('실측 평균이 0 kW인 구간은 백분율 오차를 계산할 수 없습니다.');
+    if (model !== null) messages.push('현재 모델의 랙 운전 전력은 ' + fmt.format(model) + ' kW AC입니다.');
+    status.textContent = messages.join(' ');
+  }
+  for (const input of [start, end, seconds, tokens]) {
+    input.addEventListener('input', () => { match.checked = false; draw(); });
+  }
+  match.addEventListener('change', draw);
+  window.addEventListener('powerplan:invalid', () => { model=null; match.checked=false; previousConfig=''; draw(); });
+  window.addEventListener('powerplan:result', event => {
+    const data = event.detail || {};
+    const config = JSON.stringify(data);
+    if (config !== previousConfig) match.checked = false;
+    previousConfig = config;
+    model = typeof data.rackOp === 'number' && Number.isFinite(data.rackOp) && data.rackOp >= 0 ? data.rackOp : null;
+    draw();
+  });
+  draw();
+})();
+</script>
+      </section>
+      <section class="tab-panel" role="tabpanel" aria-labelledby="tab-method" id="panel-method" data-panel="method" hidden><div class="card method" id="methodBody"><h2>계산 경계와 가정</h2>
+<p>52 OU·2,000 kg 조건을 검토하기 위해 만든 <strong>가상의 8 GPU DC 트레이</strong>입니다. 셸프 모듈 정격 외의 기본 전력, 치수, 중량, 열·유압 성능은 시나리오용 가정입니다. 부품별 실측값과 특정 판매 제품의 완성 랙 사양은 상세 기획서의 카탈로그에서 연결하도록 설계했습니다.</p>
+<h3>운전 전력과 설계 전력</h3>
+<p>상단의 노드·랙·시스템 전력은 선택한 단계에서의 정상 운전 추정치입니다. 수용량은 모든 노드가 동시에 설계 부하에 도달하는 조건으로 검사합니다. 아래 값은 노드 1대에 대한 가정입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>GPU 1개</th><th>CPU</th><th>DRAM</th><th>NIC</th><th>보드 등</th></tr></thead><tbody>
+<tr><td>Prefill</td><td>설정값</td><td>620 W</td><td>160 W</td><td>130 W</td><td>190 W</td></tr>
+<tr><td>Decode</td><td>설정값</td><td>440 W</td><td>130 W</td><td>130 W</td><td>170 W</td></tr>
+<tr><td>Idle</td><td>80 W</td><td>150 W</td><td>65 W</td><td>75 W</td><td>160 W</td></tr>
+<tr><td>설계</td><td>max(700 W, 설정값)</td><td>800 W</td><td>220 W</td><td>200 W</td><td>230 W</td></tr>
+</tbody></table></div>
+<p>GPU 값은 HBM을 포함한 보드 입력입니다. NIC 항목에는 호스트측 모듈, 보드 등에는 SSD·팬·전원부 손실이 포함됩니다. AC 내부 PSU 서버의 실측 전력을 이 DC 트레이 입력 대신 적용하려면 급전 경계부터 바꿔야 합니다.</p>
+<h3>전력 흐름과 장애 단위</h3>
+<ol><li><strong>랙 DC</strong> = 노드 × 수량 + scale-up 트레이 + leaf 섀시 + leaf측 광모듈. Scale-up 1대의 prefill/decode/idle/설계 입력은 각각 580/460/290/720 W입니다. Leaf 섀시는 설정한 설계값에 0.80/0.72/0.54/1.00을 곱합니다.</li>
+<li><strong>랙 AC</strong> = 랙 DC ÷ 셸프 효율 + 랙 PDU에 직결된 CDU 전력. 33 kW 셸프는 6개 모듈 합계입니다. 셸프 전체 1대 정지 후 잔여 DC 정격 = 33 × (설치 대수 − 1) kW. 모든 생존 셸프가 동일 버스의 모든 부하에 급전한다고 가정합니다.</li>
+<li><strong>시스템 AC</strong> = 전체 컴퓨트 랙 입력 + 별도 급전된 spine 및 모듈 + in-row CDU. 칠러·냉각탑·CRAH·UPS·상위 배전은 제외합니다. AC 피드 한도는 이미 감액한 가용 입력이며, 상별 전류 및 A/B 피드 장애를 자동 검증하지 않습니다.</li></ol>
+<h3>포트와 공유 장비의 실제 수량</h3>
+<p>컴퓨트 랙마다 32포트 leaf 2대, 노드당 leaf별 1포트, leaf별 uplink 2개입니다. Leaf측 활성 모듈 한 개는 15 W DC입니다. 행에는 독립 레일 두 개를 가정하고, spine 수를 2 × ceil(2 × 랙 수 ÷ 32)로 구합니다. Spine 섀시 800 W AC와 spine측 모듈 20 W AC 환산값을 한 번씩 더합니다. 16랙을 넘는 경우 각 레일을 독립 그룹으로 증설하는 가정이며 그룹 간 상위 패브릭, 별도 관리·스토리지망은 범위 밖입니다.</p>
+<h3>열부하, 유량, 펌프</h3>
+<p>노드 GPU 94%, CPU 75%, scale-up 트레이 80%의 열을 액체가 포집한다고 가정합니다. 랙 분기의 물 열수송 한도는 <strong>4.18 × L/min × ΔT ÷ 60</strong> kWth입니다(ρ ≈ 1 kg/L). 그 밖의 열과 셸프 손실은 공기측에 귀속합니다. 랙당 잔여 공랭 예산은 20 kWth입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>가정</th><th>In-rack</th><th>In-row</th></tr></thead><tbody>
+<tr><td>기본 구성</td><td>랙당 CDU 섀시 1대</td><td>2대 이상이면 1대 대기</td></tr>
+<tr><td>열교환 한도/운전 1대</td><td>75 kWth</td><td>설정값(기본 250 kWth)</td></tr>
+<tr><td>가용 유량/운전 1대</td><td>160 L/min</td><td>500 L/min</td></tr>
+<tr><td>펌프 차압 가정</td><td>1.2 bar</td><td>1.6 bar</td></tr>
+<tr><td>고정 보조전력</td><td>140 W/랙</td><td>운전 220 W · 대기 150 W/대</td></tr>
+<tr><td>컴퓨트 랙 점유</td><td>5 OU · 120 kg</td><td>0 OU · 0 kg</td></tr>
+</tbody></table></div>
+<p>펌프·제어기 전력(kW) = 차압(bar) × 전체 유량(L/min) ÷ (600 × 0.60) + 고정 보조전력. 이 중 80%가 CDU 내부에서 액체로 방출된다고 가정합니다. 랙 분기 열수송에는 IT 포집열을, 열교환기 부하에는 펌프 포집열까지 반영합니다. 유량 입력은 랙마다 공급하려는 분기 유량으로 모든 랙에 동시에 적용됩니다.</p>
+<p>CDU 섀시 정지 검사는 열용량·유량의 생존 대수를 바꿉니다. In-rack에서는 영향을 받는 랙 1대의 가용 CDU가 0대입니다. In-row는 균등 병렬 배관을 가정하고 정상 운전 대수를 유지할 수 있는지 검사합니다. 전원과 냉각 장애는 각각 검사합니다. 표시된 운전 전력은 정상 상태 기준입니다.</p>
+<h3>공간·중량과 검증 범위</h3>
+<p>트레이 4 OU/138 kg, 셸프 1 OU/28 kg, scale-up 1 OU/30 kg, leaf 1 OU/16 kg입니다. 프레임·매니폴드·배관·냉각수를 합한 320 kg과 별도 서비스 공간 2 OU를 더합니다. 행 CDU는 컴퓨트 랙 밖에 있으며 행의 바닥 면적·국부하중은 별도로 검증해야 합니다.</p>
+<p>판정은 AC 피드, 셸프, 분기 액체 수송, CDU 열교환, CDU 유량, 잔여 공랭, 높이, 운전 중량, leaf 포트를 대상으로 합니다. 현장 검증에는 레일·깊이·캐스터 점하중, 배관 실제 ΔP·유량 분배, 1차 공급수·접근온도, 실장 배선, 버스바 전류·과도응답, 공유 장비 피드·공랭 능력, 실제 온도별 부품 특성이 추가로 필요합니다.</p>
+<h3>공식 자료와 참고 사이트</h3>
+<ul><li>전원 셸프·Open Rack 치수 <a href="https://www.opencompute.org/products/430/delta-33kw-1ou-open-rack-v3-power-shelf">Delta ORv3 33 kW</a> · <a href="https://www.opencompute.org/documents/google-implementation-orv3-spec-1-pdf/">OCP 랙 프레임</a></li>
+<li>실물 노드·랙·스위치 <a href="https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html">DGX H100</a> · <a href="https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html">DGX GB NVL72</a> · <a href="https://networking-docs.nvidia.com/qm97x0hw/specifications">QM9700</a></li>
+<li>운전점별 CDU 성능 <a href="https://www.coolitsystems.com/cdu-product/chx200/">CoolIT CHx200</a> · <a href="https://www.vertiv.com/492d9c/globalassets/products/thermal-management/high-density-solutions/liebert-xdu1350-coolant-distribution-unit-application-and-planning-guide-sl-70618.pdf#page=25">Vertiv XDU1350 표 4.1</a></li>
+<li>계측과 벤치마크 <a href="https://docs.nvidia.com/deploy/nvml-api/latest/api/group__nvmlDeviceQueries.html">NVML</a> · <a href="https://tokenomics.info/cerebras">Tokenomics</a> · <a href="https://inferencex.semianalysis.com/infx/inference/deepseek-v41-flash">InferenceX</a></li></ul>
+</div></section>
+    </div>
+  </div>
+</main>
+<footer class="site-foot"><b>Power Atlas</b><span>AI 시스템 전력 설계 시안</span></footer>
+<script>"use strict";
+
+const defaults = Object.freeze({
+  nodes: 8, racks: 4, cdu: "row", phase: "prefill", flow: 100, acLimit: 80,
+  ouLimit: 52, massLimit: 2000, shelves: 3, rowUnits: 2, gpuPrefill: 600,
+  gpuDecode: 420, deltaT: 10, rowCap: 250, shelfEfficiency: 96, nvTrays: 2,
+  leafW: 500, coolingFault: "duty"
+});
+
+const phaseNames = {prefill: "프리필", decode: "디코드", idle: "유휴"};
+const host = {
+  prefill: [0.62, 0.16, 0.13, 0.19], decode: [0.44, 0.13, 0.13, 0.17],
+  idle: [0.15, 0.065, 0.075, 0.16], design: [0.80, 0.22, 0.20, 0.23]
+};
+const phases = {
+  prefill: {nv: 0.58, leafLoad: 0.80}, decode: {nv: 0.46, leafLoad: 0.72},
+  idle: {nv: 0.29, leafLoad: 0.54}, design: {nv: 0.72, leafLoad: 1}
+};
+const ids = Object.keys(defaults);
+const textKeys = new Set(["cdu", "phase", "coolingFault"]);
+const fmt = (value, digits=1) => value.toLocaleString("ko-KR", {
+  minimumFractionDigits: digits, maximumFractionDigits: digits
+});
+const qfmt = (value, unit) => unit === "kg" || unit === "포트" || unit === "OU" || unit === "L/min"
+  ? value.toLocaleString("ko-KR", {maximumFractionDigits: 2}) : fmt(value, 2);
+const sum = values => values.reduce((total, value) => total + value, 0);
+const $id = id => document.getElementById(id);
+function powerState(s, phase) {
+  const watts = {prefill: s.gpuPrefill, decode: s.gpuDecode, idle: 80,
+    design: Math.max(700, s.gpuPrefill, s.gpuDecode)};
+  const gpu = watts[phase] / 1000;
+  const h = host[phase];
+  const p = phases[phase];
+  const node = 8 * gpu + sum(h);
+  const leafBase = s.leafW / 1000 * p.leafLoad;
+  const leafPorts = 2 * (s.nodes + 2);
+  const optics = leafPorts * 0.015;
+  const dc = s.nodes * node + s.nvTrays * p.nv + 2 * leafBase + optics;
+  const loss = dc / (s.shelfEfficiency / 100) - dc;
+  const inRack = s.cdu === "rack";
+  const rackPump = inRack ? s.flow * 1.2 / (600 * 0.60) + 0.14 : 0;
+  const active = inRack ? 0 : Math.max(1, s.rowUnits - 1);
+  const standby = inRack ? 0 : s.rowUnits - active;
+  const rowPump = inRack ? 0 : s.racks * s.flow * 1.6 / (600 * 0.60) +
+    0.22 * active + 0.15 * standby;
+  const rackOp = dc + loss + rackPump;
+  const spines = 2 * Math.ceil(s.racks * 2 / 32);
+  const spineBase = spines * 0.80;
+  const spineOptics = 4 * s.racks * 0.020;
+  const sharedFabric = spineBase + spineOptics;
+  const sysOp = s.racks * rackOp + sharedFabric + rowPump;
+  const liquid = s.nodes * (0.94 * 8 * gpu + 0.75 * h[0]) + 0.80 * s.nvTrays * p.nv;
+  const rackAir = rackOp - liquid - 0.80 * rackPump;
+  const qEx = inRack ? liquid + 0.80 * rackPump : s.racks * liquid + 0.80 * rowPump;
+  return {node, dc, loss, rackOp, sysOp, gpu, h, nv: p.nv, leafBase, leafPorts,
+    optics, spines, sharedFabric, spineBase, spineOptics, rackPump, rowPump,
+    active, standby, liquid, rackAir, qEx};
+}
+
+function evaluate(s) {
+  const p = powerState(s, "design");
+  const inRack = s.cdu === "rack";
+  const units = inRack ? (s.coolingFault === "unit" ? 0 : 1) :
+    (s.coolingFault === "unit" ? s.rowUnits - 1 : p.active);
+  const ou = 4 * s.nodes + s.shelves + s.nvTrays + 2 + 2 + (inRack ? 5 : 0);
+  const mass = 320 + 138 * s.nodes + 28 * s.shelves + 30 * s.nvTrays + 16 * 2 + (inRack ? 120 : 0);
+  const waterCapacity = s.flow * 4.18 * s.deltaT / 60;
+  const constraints = [];
+  function add(key, label, group, budget, need, unit) {
+    const margin = budget - need;
+    constraints.push({key, label, group, budget, need, unit, margin,
+      frac: budget > 0 ? margin / budget : -Infinity, ok: margin >= -1e-9});
+  }
+  add("feed", "랙 AC 피드", "전원", s.acLimit, p.rackOp, "kW");
+  add("shelf", "DC 셸프 · 1대 정지", "전원", (s.shelves - 1) * 33, p.dc, "kW");
+  add("flow", "랙 분기 · 물 열수송", "냉각", waterCapacity, p.liquid, "kWth");
+  add("hx", inRack ? "랙 CDU 열교환" : "공유 CDU 열교환 · 행 전체", "냉각",
+    units * (inRack ? 75 : s.rowCap), p.qEx, "kWth");
+  add("pumpFlow", inRack ? "랙 CDU 가용 유량" : "공유 CDU 가용 유량 · 행 전체", "냉각",
+    units * (inRack ? 160 : 500), inRack ? s.flow : s.racks * s.flow, "L/min");
+  add("air", "랙 잔여 공랭", "냉각", 20, p.rackAir, "kWth");
+  add("height", "장착·예약 공간", "기구", s.ouLimit, ou, "OU");
+  add("mass", "운전 총중량", "기구", s.massLimit, mass, "kg");
+  add("ports", "Leaf 1대당 사용 포트", "네트워크", 32, s.nodes + 2, "포트");
+  const bad = constraints.filter(c => !c.ok);
+  const tight = [...constraints].sort((a,b) => a.frac === b.frac ? 0 : a.frac - b.frac)[0];
+  return {p, constraints, bad, tight, units, ou, mass, ok: !bad.length};
+}
+
+function maxNodes(s) {
+  // There are 32 physical ports per leaf and two reserved uplinks. One node takes one port per leaf.
+  let max = 0;
+  for (let n = 1; n <= 30; n++) {
+    if (evaluate({...s, nodes:n}).ok) max = n;
+    else break; // All loads are nondecreasing when the number of nodes alone changes.
+  }
+  const next = evaluate({...s, nodes:max+1});
+  return {max, next};
+}
+
+const kwhLabel = value => fmt(value, 2) + " kW";
+const modeName = mode => mode === "rack" ? "In-rack" : "In-row";
+const output = (id, value) => { $id(id).textContent = value; };
+const tableRow = cells => "<tr>" + cells.map(cell => "<td>" + cell + "</td>").join("") + "</tr>";
+function readInputs() {
+  const scenario = {};
+  for (const key of ids) {
+    const control = $id(key);
+    if (textKeys.has(key)) { scenario[key] = control.value; continue; }
+    if (control.value.trim() === "" || !control.validity.valid || !Number.isFinite(control.valueAsNumber)) {
+      return null;
+    }
+    scenario[key] = control.valueAsNumber;
+  }
+  return scenario;
+}
+
+function renderLedger(s, op, e) {
+  const entries = [];
+  function line(name, count, unitValue, scope) {
+    entries.push(tableRow([name, fmt(count,0), fmt(unitValue,3) + " kW", kwhLabel(count*unitValue), scope]));
+  }
+  line("GPU 보드 · HBM 포함", 8*s.nodes, op.gpu, "노드 DC");
+  ["CPU", "호스트 DRAM", "NIC·호스트측 모듈", "SSD·보드·팬·전원부 손실"].forEach(
+    (name,index) => line(name, s.nodes, op.h[index], "노드 DC"));
+  line("Scale-up switch tray",s.nvTrays,op.nv,"랙 DC");
+  line("Scale-out leaf 섀시",2,op.leafBase,"랙 DC");
+  line("Leaf측 광모듈",op.leafPorts,0.015,"랙 DC");
+  entries.push(tableRow(["DC 버스 부하 소계","—","—",kwhLabel(op.dc),"소계"]));
+  entries.push(tableRow(["셸프 AC→DC 손실","—","—",kwhLabel(op.loss),"랙 AC"]));
+  if (s.cdu === "rack") line("랙 CDU 펌프·제어기",1,op.rackPump,"랙 AC 직결");
+  entries.push(tableRow(["랙 입력 합계 · 운전","—","—","<b>"+kwhLabel(op.rackOp)+"</b>","랙 AC"]));
+  $id("ledgerRows").innerHTML = entries.join("");
+  $id("systemRows").innerHTML = [
+    ["컴퓨트 랙 입력",s.racks+" × "+kwhLabel(op.rackOp), kwhLabel(s.racks*op.rackOp)],
+    ["공유 spine 섀시",op.spines+" × 0.80 kW AC",kwhLabel(op.spineBase)],
+    ["Spine측 광모듈",4*s.racks+" × 0.020 kW AC 환산",kwhLabel(op.spineOptics)],
+    ["공유 CDU 펌프·제어기",s.cdu==="row"?op.active+"대 운전 + "+op.standby+"대 대기":"행 배치 0대",kwhLabel(op.rowPump)],
+    ["시스템 입력 · 운전","컴퓨트 랙 + 공유 spine + 공유 CDU","<b>"+kwhLabel(op.sysOp)+"</b>"],
+    ["시스템 입력 · 설계","모든 노드·스위치 동시 설계 부하",kwhLabel(e.p.sysOp)],
+    ["행 공랭 열부하 · 설계","랙 잔열 + spine + 공유 CDU 공기 방열",fmt(s.racks*e.p.rackAir+e.p.sharedFabric+0.2*e.p.rowPump,2)+" kWth"],
+    ["행 액체 열부하 · 설계","CDU 열교환기 기준 · 펌프 열 포함",fmt((s.cdu==="rack"?s.racks:1)*e.p.qEx,2)+" kWth"]
+  ].map(tableRow).join("");
+}
+
+function showMargins(e) {
+  $id("constraintRows").innerHTML = e.constraints.map(c => {
+    const f = value => qfmt(value,c.unit)+" "+c.unit;
+    const pct = c.budget > 0 ? Math.max(0, Math.min(100,100*c.need/c.budget)) : 100;
+    return "<tr><td>"+c.label+"</td><td>"+f(c.budget)+"</td><td>"+f(c.need)+"</td><td class='"+(c.ok?"ok":"bad")+"'><span>"+(c.margin>=0?"+":"−")+f(Math.abs(c.margin))+"</span><i class='meter' aria-hidden='true'><i style='width:"+pct+"%'></i></i></td></tr>";
+  }).join("");
+}
+function showCompare(s) {
+  $id("compareRows").innerHTML = ["rack","row"].map(mode => {
+    const sc = {...s,cdu:mode};
+    const o = powerState(sc,sc.phase), e = evaluate(sc), m = maxNodes(sc);
+    return tableRow([modeName(mode)+(mode===s.cdu?" · 선택":""),s.nodes,
+      kwhLabel(o.rackOp),kwhLabel(o.sysOp),m.max,
+      e.ok?"입력 한도 충족":"초과 · "+e.bad[0].group]);
+  }).join("");
+}
+
+const mapColors = {"충족":"var(--pa-pass)","전원":"#F5BF72","냉각":"#8FCCE3","기구":"#C3AEDB","네트워크":"#B1BDC9"};
+const mapPatterns = {"충족":"","전원":"전","냉각":"냉","기구":"기","네트워크":"망"};
+let chartGrid;
+function showMap(s) {
+  const baseN = Math.max(1, Math.min(s.nodes - 7, 113));
+  const counts = Array.from({length:16}, (_,i) => baseN+i);
+  const flows = [...new Set([25,50,75,100,125,150,175,s.flow])].sort((a,b)=>b-a);
+  chartGrid = {counts,flows};
+  const l=54, t=24, w=501, h=181, dx=w/counts.length, dy=h/flows.length;
+  let html = "<title>랙당 노드 수 및 유량 조합</title><text x='6' y='12' fill='var(--pa-text)' font-size='9.5'>랙 분기 유량 (L/min)</text>";
+  for (let iy=0; iy<flows.length; iy++) {
+    const flow=flows[iy], y=t+iy*dy;
+    html+="<text x='"+(l-7)+"' y='"+(y+dy/2+3.2)+"' text-anchor='end' font-size='9.3' fill='var(--pa-text)'>"+flow+"</text>";
+    for (let ix=0; ix<counts.length; ix++) {
+      const nodes=counts[ix], x=l+ix*dx;
+      const e=evaluate({...s,nodes,flow});
+      const group=e.ok?"충족":e.tight.group;
+      const selected=nodes===s.nodes && flow===s.flow;
+      const details=e.ok?"입력 한도 충족":e.bad.map(c=>c.label).join(", ")+" 초과";
+      html+="<g data-n='"+nodes+"' data-flow='"+flow+"' style='cursor:pointer'><title>"+nodes+"노드 · "+flow+" L/min · "+details+"</title><rect x='"+(x+0.9)+"' y='"+(y+1)+"' width='"+(dx-1.8)+"' height='"+(dy-2)+"' rx='2.4' fill='"+mapColors[group]+"'/>";
+      if (selected) html+="<circle cx='"+(x+dx/2)+"' cy='"+(y+dy/2)+"' r='6.4' fill='var(--pa-surface)' stroke='var(--pa-ink)' stroke-width='2'/><circle cx='"+(x+dx/2)+"' cy='"+(y+dy/2)+"' r='2.4' fill='var(--pa-ink)'/>";
+      else if(!e.ok) html+="<text x='"+(x+dx/2)+"' y='"+(y+dy/2+3)+"' text-anchor='middle' fill='var(--pa-ink)' font-size='8'>"+mapPatterns[group]+"</text>";
+      html+="</g>";
+    }
+  }
+  counts.forEach((n,i)=>{html+="<text x='"+(l+(i+.5)*dx)+"' y='221' text-anchor='middle' fill='var(--pa-text)' font-size='9.4'>"+n+"</text>";});
+  html+="<text x='556' y='236' text-anchor='end' fill='var(--pa-text)' font-size='9.5'>노드 수 (대/랙)</text>";
+  const legend=[["충족","한도 충족",53],["전원","전원 초과",138],["냉각","냉각 초과",227],["기구","기구 초과",317],["네트워크","포트 초과",407]];
+  legend.forEach(([group,label,x])=>{html+="<rect x='"+x+"' y='251' width='11' height='9' rx='2' fill='"+mapColors[group]+"'/><text x='"+(x+15)+"' y='259' fill='var(--pa-text)' font-size='9.2'>"+label+"</text>";});
+  html+="<circle cx='502' cy='255.5' r='4.5' fill='var(--pa-surface)' stroke='var(--pa-ink)' stroke-width='1.5'/><text x='511' y='259' font-size='9.2' fill='var(--pa-text)'>현재</text>";
+  $id("phaseMap").innerHTML=html;
+  output("mapCaption","셀을 선택하면 해당 조건을 적용합니다. 여러 제약이 겹친 셀은 예산 대비 초과율이 가장 큰 항목으로 표시합니다.");
+}
+
+function update() {
+  const s = readInputs();
+  if (!s) {
+    ["kNode","kRack","kSystem","kMax","currentCase","kMaxNote"].forEach(id=>output(id,"—"));
+    ["constraintRows","ledgerRows","systemRows","compareRows","phaseMap","mapCaption"].forEach(id=>output(id,""));
+    output("statusTitle","입력값을 확인해 주세요");
+    output("statusDetail","입력란에 표시된 범위의 숫자를 입력하면 다시 계산합니다.");
+    $id("statusBox").dataset.state="warn";
+    window.dispatchEvent(new CustomEvent("powerplan:invalid"));
+    return;
+  }
+  const op=powerState(s,s.phase), e=evaluate(s), max=maxNodes(s);
+  output("kNode",fmt(op.node,2)); output("kRack",fmt(op.rackOp,2));
+  output("kSystem",fmt(op.sysOp,2)); output("kMax",fmt(max.max,0));
+  output("currentCase","8 GPU/노드 · "+s.nodes+"노드 × "+s.racks+"랙 · "+modeName(s.cdu));
+  output("kMaxNote","다음 노드 병목 · "+[...new Set(max.next.bad.map(c=>c.group))].join("·"));
+  const limiting=max.next.bad.map(c=>c.label+" "+qfmt(-c.margin,c.unit)+" "+c.unit).join(", ");
+  output("statusTitle", e.ok?"입력한 9개 제약 충족 · 설계 랙 입력 "+kwhLabel(e.p.rackOp):
+    "입력 제약 "+e.bad.length+"개 초과 · "+e.bad.map(c=>c.label).join(", "));
+  output("statusDetail",e.ok?"현재 예산에서 "+(max.max+1)+"노드/랙을 구성하면 "+limiting+" 부족합니다.":
+    "제약을 만족하는 최대 구성은 "+max.max+"노드/랙입니다. 각 항목의 부족분은 아래 표에서 확인할 수 있습니다.");
+  $id("statusBox").dataset.state=e.ok?"ok":"fail";
+  renderLedger(s,op,e); showMargins(e); showCompare(s); showMap(s);
+  window.dispatchEvent(new CustomEvent("powerplan:result",{detail:{...op,s,ev:e,racks:s.racks,nodes:s.nodes,phase:s.phase}}));
+}
+
+function setTab(key,focus=false) {
+  document.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==key);
+  document.querySelectorAll("[data-tab]").forEach(b=>{
+    const chosen=b.dataset.tab===key;
+    b.setAttribute("aria-selected",String(chosen)); b.tabIndex=chosen?0:-1;
+    if(chosen && focus) b.focus();
+  });
+}
+document.querySelectorAll("[data-tab]").forEach((b,i,arr)=>{
+  b.addEventListener("click",()=>setTab(b.dataset.tab));
+  b.addEventListener("keydown",event=>{
+    const offset=event.key==="ArrowRight"?1:event.key==="ArrowLeft"?-1:0;
+    if(offset) {event.preventDefault();setTab(arr[(i+offset+arr.length)%arr.length].dataset.tab,true);}
+  });
+});
+for(const key of ids) {
+  const element=$id(key);
+  element.value=defaults[key];
+  if(!textKeys.has(key)) element.required=true;
+  element.addEventListener("input",update);
+}
+$id("resetModel").addEventListener("click",()=>{
+  for(const key of ids) $id(key).value=defaults[key];
+  update();
+});
+const map=$id("phaseMap");
+map.setAttribute("tabindex","0");
+map.setAttribute("aria-label","설계 가능 영역. 셀 클릭 또는 방향키로 노드 수와 유량을 변경합니다.");
+map.addEventListener("click",event=>{
+  const cell=event.target.closest("[data-flow]");
+  if(cell) { $id("nodes").value=cell.dataset.n; $id("flow").value=cell.dataset.flow; update(); }
+});
+map.addEventListener("keydown",event=>{
+  const s=readInputs();
+  if(!s || !["ArrowLeft","ArrowRight","ArrowDown","ArrowUp"].includes(event.key)) return;
+  event.preventDefault();
+  if(event.key==="ArrowLeft" || event.key==="ArrowRight")
+    $id("nodes").value=Math.min(128,Math.max(1,s.nodes+(event.key==="ArrowRight"?1:-1)));
+  else {
+    const flows=chartGrid.flows, index=flows.indexOf(s.flow)+(event.key==="ArrowDown"?1:-1);
+    $id("flow").value=flows[Math.max(0,Math.min(flows.length-1,index))];
+  }
+  update();
+});
+setTab("overview");
+update();
+</script></body></html>
